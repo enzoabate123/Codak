@@ -1,6 +1,6 @@
 // VTT Application & Navigation Types
 
-export type VTTView = 'characters' | 'grimoire' | 'map' | 'shop' | 'admin';
+export type VTTView = 'characters' | 'grimoire' | 'map' | 'shop' | 'comms' | 'admin';
 
 export type UserRole = 'gm' | 'player';
 
@@ -12,7 +12,7 @@ export interface VTTNavigationItem {
   labelKey: string;
   code: string;
   sectionCode: string;
-  icon: 'user' | 'book' | 'map' | 'shop' | 'admin';
+  icon: 'user' | 'book' | 'map' | 'shop' | 'comms' | 'admin';
 }
 
 export interface SessionStatus {

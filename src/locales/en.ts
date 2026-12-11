@@ -21,7 +21,9 @@ export const en = {
     admin: 'Compendium / Admin',
     admin_sec: 'SEC-04 // ADMINISTRAÇÃO & COMPÊNDIO',
     shop: 'Shop',
-    shop_sec: 'SEC-05 // COMMERCE & SUPPLY',
+    shop_sec: 'SEC-03 // COMMERCE & SUPPLY',
+    comms: 'Contacts / Comms',
+    comms_sec: 'SEC-05 // NPC COMMS NETWORK',
     open_nav: 'OPEN RADIAL NAVIGATION',
   },
   attributes: {

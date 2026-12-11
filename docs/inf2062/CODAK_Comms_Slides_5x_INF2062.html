@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CODAK COMMS // INF2062 — 5-Slide Technical Deck</title>
+  <style>
+    @page {
+      size: 13.333in 7.5in;
+      margin: 0;
+    }
+
+    :root {
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.14);
+      --red-border: rgba(239, 68, 68, 0.52);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.48);
+      --green: #22c55e;
+      --green-dim: rgba(34, 197, 94, 0.14);
+      --green-border: rgba(34, 197, 94, 0.48);
+      --cyan: #06b6d4;
+      --cyan-dim: rgba(6, 182, 212, 0.14);
+      --cyan-border: rgba(6, 182, 212, 0.48);
+
+      --bg: #070709;
+      --s1: #0d0d12;
+      --s2: #14141a;
+      --s3: #1c1c26;
+      --text: #fafafa;
+      --text-2: #a1a1aa;
+      --text-3: #6e6e7a;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(255, 255, 255, 0.18);
+
+      --mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+      --clip-sm: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+      --clip-md: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow: hidden;
+      user-select: none;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.9em;
+      color: #e4e4e7;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 4px;
+    }
+
+    .bg-grid {
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 38px 38px;
+      pointer-events: none; z-index: 0;
+    }
+
+    .bg-vignette {
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(circle at 16% 18%, rgba(239, 68, 68, 0.10), transparent 44%),
+        radial-gradient(circle at 84% 82%, rgba(6, 182, 212, 0.08), transparent 44%),
+        radial-gradient(circle at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.72) 100%);
+      pointer-events: none; z-index: 1;
+    }
+
+    .hud-top {
+      position: fixed; top: 0; left: 0; right: 0; height: 42px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px;
+      background: rgba(10, 10, 14, 0.9);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em;
+      z-index: 20;
+    }
+
+    .hud-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px var(--red); }
+    .hud-meta { display: flex; align-items: center; gap: 12px; color: var(--text-2); }
+
+    .hud-pill {
+      padding: 2px 8px; border: 1px solid var(--border-hi); background: var(--s2);
+      color: var(--text-2); font-size: 10px; clip-path: var(--clip-sm);
+    }
+    .hud-pill.live { border-color: var(--green-border); background: var(--green-dim); color: var(--green); }
+
+    .hud-bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 44px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px;
+      background: rgba(10, 10, 14, 0.92);
+      border-top: 1px solid var(--border);
+      font-family: var(--mono); font-size: 11px; z-index: 20;
+    }
+
+    .progress-track { position: fixed; bottom: 44px; left: 0; right: 0; height: 2px; background: rgba(255,255,255,0.06); z-index: 21; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--red), var(--amber)); transition: width 0.3s ease; }
+
+    .nav-controls { display: flex; align-items: center; gap: 8px; }
+    .hud-btn {
+      background: var(--s2); color: var(--text); border: 1px solid var(--border-hi);
+      padding: 4px 11px; font-family: var(--mono); font-size: 11px; cursor: pointer;
+      clip-path: var(--clip-sm);
+    }
+    .hud-btn.active { border-color: var(--red); background: var(--red-dim); color: #fecaca; }
+
+    .deck { position: fixed; inset: 42px 0 46px 0; z-index: 10; overflow: hidden; }
+
+    .slide {
+      position: absolute; inset: 0;
+      padding: 20px 42px;
+      display: flex; flex-direction: column; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transform: translateX(30px) scale(0.985);
+      transition: opacity 0.28s ease, transform 0.32s ease;
+    }
+    .slide.active { opacity: 1; pointer-events: auto; transform: translateX(0) scale(1); }
+    .slide.prev { transform: translateX(-30px) scale(0.985); }
+
+    .slide-inner {
+      width: 100%; max-width: 1200px; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 13px;
+    }
+
+    .kicker {
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--red);
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .kicker::before { content: ''; width: 16px; height: 2px; background: var(--red); }
+
+    h1.hero-title { font-size: 44px; font-weight: 800; line-height: 1.07; letter-spacing: -0.025em; }
+    h2.slide-title { font-size: 28px; font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; }
+    .lead { font-size: 14.5px; color: var(--text-2); line-height: 1.48; max-width: 86ch; }
+
+    .accent-red { color: var(--red); }
+    .accent-amber { color: var(--amber); }
+    .accent-green { color: var(--green); }
+    .accent-cyan { color: var(--cyan); }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(20, 20, 26, 0.96), rgba(12, 12, 17, 0.96));
+      border: 1px solid var(--border);
+      padding: 12px 15px;
+      clip-path: var(--clip-md);
+    }
+    .panel.red { border-color: var(--red-border); }
+    .panel.amber { border-color: var(--amber-border); }
+    .panel.green { border-color: var(--green-border); }
+    .panel.cyan { border-color: var(--cyan-border); }
+
+    .panel-label {
+      font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--text-3); margin-bottom: 5px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .panel h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .panel p, .panel li { font-size: 11.8px; color: var(--text-2); line-height: 1.42; }
+    .panel ul { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-top: 3px; }
+    .panel ul li::before { content: '▸ '; color: var(--red); font-family: var(--mono); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
+
+    .tag {
+      display: inline-block; font-family: var(--mono); font-size: 9px;
+      padding: 2px 6px; border: 1px solid var(--border-hi); background: var(--s3);
+      color: var(--text-2); clip-path: var(--clip-sm);
+    }
+    .tag.red { border-color: var(--red-border); color: #fca5a5; background: var(--red-dim); }
+    .tag.amber { border-color: var(--amber-border); color: #fcd34d; background: var(--amber-dim); }
+    .tag.green { border-color: var(--green-border); color: #86efac; background: var(--green-dim); }
+    .tag.cyan { border-color: var(--cyan-border); color: #67e8f9; background: var(--cyan-dim); }
+
+    .formula-strip {
+      font-family: var(--mono); font-size: 11.6px; padding: 8px 13px;
+      background: rgba(6, 182, 212, 0.09); border: 1px solid var(--cyan-border);
+      color: #cffafe; clip-path: var(--clip-sm);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+
+    .cast-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      background: rgba(13, 13, 18, 0.92); border: 1px solid var(--border-hi);
+      padding: 8px 12px; clip-path: var(--clip-sm);
+      font-family: var(--mono); font-size: 10.3px; color: var(--text-2);
+    }
+    .cast-item strong { color: var(--text); }
+    .stack-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+
+    .bar-row {
+      display: grid; grid-template-columns: 74px 1fr 30px;
+      align-items: center; gap: 7px; font-family: var(--mono); font-size: 10.5px; margin: 4px 0;
+    }
+    .bar-track { height: 6px; background: rgba(255, 255, 255, 0.08); }
+    .bar-fill { height: 100%; }
+
+    .print-bar { display: none; }
+
+    @media print {
+      html, body {
+        width: 13.333in;
+        height: auto;
+        overflow: visible;
+        background: #070709 !important;
+      }
+      .hud-top, .hud-bottom, .progress-track { display: none !important; }
+      .bg-grid, .bg-vignette { position: fixed; }
+      .deck { position: static; inset: auto; overflow: visible; }
+      .slide {
+        position: relative;
+        inset: auto;
+        width: 13.333in;
+        height: 7.5in;
+        padding: 28px 46px 38px 46px;
+        opacity: 1 !important;
+        pointer-events: auto;
+        transform: none !important;
+        page-break-after: always;
+        break-after: page;
+        background: #070709;
+        background-image:
+          radial-gradient(circle at 16% 18%, rgba(239, 68, 68, 0.11), transparent 44%),
+          radial-gradient(circle at 84% 82%, rgba(6, 182, 212, 0.09), transparent 44%),
+          linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+        background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .print-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: absolute;
+        bottom: 16px; left: 52px; right: 52px;
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--text-3);
+        border-top: 1px solid var(--border);
+        padding-top: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-vignette"></div>
+
+  <header class="hud-top">
+    <div class="hud-brand">
+      <span class="pulse-dot"></span>
+      <span>CODAK VTT // COMMS SUBSYSTEM</span>
+    </div>
+    <div class="hud-meta">
+      <span>INF2062 &bull; PUC-RIO 2026.2</span>
+      <span class="hud-pill live">5-SLIDE TECHNICAL DECK</span>
+      <span class="hud-pill" id="slideCounterTop">01 / 05</span>
+    </div>
+  </header>
+
+  <main class="deck" id="deck">
+
+    <!-- SLIDE 1: CAPA -->
+    <section class="slide active" data-title="01 // Capa &amp; Stack">
+      <div class="slide-inner">
+        <div class="kicker">INF2062 &bull; LLM AGENTS &amp; COMPUTATIONAL NARRATOLOGY &bull; PUC-RIO</div>
+        <h1 class="hero-title">
+          CODAK <span class="accent-red">COMMS</span><br/>
+          <span style="font-size: 0.58em; color: #d4d4d8; font-weight: 600;">Arquitetura Híbrida Simbólico-LLM para NPCs Persistentes em Virtual Tabletop</span>
+        </h1>
+        <p class="lead">
+          Subsistema de comunicação diegética integrado ao VTT <strong>CODAK</strong>, separando <strong>decisão simbólica determinística</strong> (Drives, Big Five, Ekman e Drama Management) da <strong>realização linguística</strong> via <code>Qwen3.5-9B-Q4_K_M</code> local orquestrado em <code>@langchain/langgraph</code>.
+        </p>
+        <div class="stack-strip">
+          <span class="tag green">Next.js 14 App Router + TS</span>
+          <span class="tag cyan">@langchain/langgraph (StateGraph + MemorySaver)</span>
+          <span class="tag amber">llama-server (Qwen3.5-9B-Q4_K_M) On-Demand</span>
+          <span class="tag red">NextAuth RBAC + HITL Proposals</span>
+          <span class="tag">STM/LTM JSON + Lexical RAG</span>
+        </div>
+        <div class="grid-3" style="margin-top: 6px;">
+          <div class="panel red">
+            <div class="panel-label"><span>AUTOR 01</span><span>PUC-RIO</span></div>
+            <h3>Enzo Abate</h3>
+            <p style="font-family: var(--mono);">MATRÍCULA: 2312936</p>
+          </div>
+          <div class="panel cyan">
+            <div class="panel-label"><span>AUTOR 02</span><span>PUC-RIO</span></div>
+            <h3>Rafael Tolini</h3>
+            <p style="font-family: var(--mono);">MATRÍCULA: 2310532</p>
+          </div>
+          <div class="panel green">
+            <div class="panel-label"><span>ARTEFATO EM PRODUÇÃO</span><span>DEZ / 2026</span></div>
+            <h3>codak.abate.tools</h3>
+            <p style="font-family: var(--mono);">Setor 05 / COMMS &bull; Live &amp; Dry-Run</p>
+          </div>
+        </div>
+      </div>
+      <div class="print-bar"><span>CODAK COMMS // INF2062 PUC-RIO</span><span>SLIDE 01 / 05</span></div>
+    </section>
+
+    <!-- SLIDE 2: PROBLEMA + DIVISAO SIMBOLICO VS LLM -->
+    <section class="slide" data-title="02 // Problema &amp; Separação Híbrida">
+      <div class="slide-inner">
+        <div class="kicker">01 // DIAGNÓSTICO &amp; PRINCÍPIO DE PROJETO</div>
+        <h2 class="slide-title">Limites de <span class="accent-red">LLM puro</span> em RPG &mdash; e a fronteira <span class="accent-cyan">Simbólico vs. Neural</span></h2>
+        <div class="grid-4">
+          <div class="panel red">
+            <div class="panel-label"><span>FALHA 01</span><span>PERSONA DRIFT</span></div>
+            <h3>Deriva de Persona</h3>
+            <p>Sem função de utilidade formal, o modelo converge para tom prestativo genérico após poucos turnos.</p>
+          </div>
+          <div class="panel amber">
+            <div class="panel-label"><span>FALHA 02</span><span>STATE VIOLATION</span></div>
+            <h3>Alucinação Mecânica</h3>
+            <p>Concede créditos, itens ou fatos de lore fora do estado autoritativo da campanha.</p>
+          </div>
+          <div class="panel red">
+            <div class="panel-label"><span>FALHA 03</span><span>OWASP LLM01</span></div>
+            <h3>Prompt Injection</h3>
+            <p>Entradas adversariais induzem quebra de personagem (OOC) e vazamento prematuro de segredos.</p>
+          </div>
+          <div class="panel cyan">
+            <div class="panel-label"><span>FALHA 04</span><span>NO DRAMA MGR</span></div>
+            <h3>Sem Governança GM</h3>
+            <p>Diálogos paralelos sem arco dramático global nem fila de aprovação humana (HITL).</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="panel cyan">
+            <div class="panel-label"><span>BASE 01</span><span>FURTADO (2026)</span></div>
+            <h3>Modelo Formal de Personagem</h3>
+            <p><strong>Drives</strong> selecionam o objetivo; <strong>Big Five</strong> pondera a estratégia; <strong>Ekman</strong> regula o estado afetivo e o comprometimento.</p>
+          </div>
+          <div class="panel amber">
+            <div class="panel-label"><span>BASE 02</span><span>BAFFA (2026)</span></div>
+            <h3>Híbrido + Drama Manager</h3>
+            <p><strong>Código TypeScript decide</strong> intenção, estratégia, confiança e segredos; <strong>LLM apenas verbaliza</strong> a decisão sob contrato restrito.</p>
+          </div>
+          <div class="panel green">
+            <div class="panel-label"><span>BASE 03</span><span>FEIJÓ / LANGGRAPH</span></div>
+            <h3>StateGraph, STM/LTM &amp; Schemas</h3>
+            <p>Execução em super-steps com retry condicional, memória <code>STM/LTM</code> e <strong>Multiple Schemas</strong> (trace privado do GM vs. saída pública).</p>
+          </div>
+        </div>
+      </div>
+      <div class="print-bar"><span>CODAK COMMS // INF2062 PUC-RIO</span><span>SLIDE 02 / 05</span></div>
+    </section>
+
+    <!-- SLIDE 3: COMO O CODIGO FOI FEITO -->
+    <section class="slide" data-title="03 // Como o Código Foi Feito">
+      <div class="slide-inner">
+        <div class="kicker">02 // ENGENHARIA &amp; IMPLEMENTAÇÃO NO REPOSITÓRIO CODAK</div>
+        <h2 class="slide-title">Como o código foi feito: <span class="accent-green">StateGraph</span>, camadas Next.js &amp; <span class="accent-amber">Qwen sob demanda</span></h2>
+        <div class="panel" style="padding: 10px 14px;">
+          <svg viewBox="0 0 920 182" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: 'JetBrains Mono', monospace;">
+            <defs>
+              <marker id="arr-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#a1a1aa" />
+              </marker>
+              <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444" />
+              </marker>
+            </defs>
+            <rect x="10" y="12" width="158" height="76" fill="#14141a" stroke="#52525b" stroke-width="1.5" />
+            <text x="89" y="32" text-anchor="middle" font-size="10.8" font-weight="700" fill="#fafafa">1. load_context</text>
+            <text x="89" y="50" text-anchor="middle" font-size="9.2" fill="#a1a1aa">STM (npcId:userId)</text>
+            <text x="89" y="64" text-anchor="middle" font-size="9.2" fill="#a1a1aa">LTM + RAG lexical</text>
+            <text x="89" y="78" text-anchor="middle" font-size="9.2" fill="#a1a1aa">CampaignGlobalState</text>
+
+            <rect x="196" y="12" width="164" height="76" fill="rgba(6,182,212,0.12)" stroke="#06b6d4" stroke-width="1.8" />
+            <text x="278" y="32" text-anchor="middle" font-size="10.8" font-weight="700" fill="#67e8f9">2. symbolic_decision</text>
+            <text x="278" y="50" text-anchor="middle" font-size="9.2" fill="#cffafe">Intent + Drives</text>
+            <text x="278" y="64" text-anchor="middle" font-size="9.2" fill="#cffafe">Big Five V(s) + Ekman</text>
+            <text x="278" y="78" text-anchor="middle" font-size="9.2" fill="#cffafe">Trust + Secret Gate</text>
+
+            <rect x="388" y="12" width="158" height="76" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.8" />
+            <text x="467" y="32" text-anchor="middle" font-size="10.8" font-weight="700" fill="#fcd34d">3. llm_realization</text>
+            <text x="467" y="50" text-anchor="middle" font-size="9.2" fill="#fef3c7">buildLlmMessages()</text>
+            <text x="467" y="64" text-anchor="middle" font-size="9.2" fill="#fef3c7">Qwen3.5-9B / Dry-Run</text>
+            <text x="467" y="78" text-anchor="middle" font-size="9.2" fill="#fef3c7">temp 0.7 (retry 0.35)</text>
+
+            <rect x="574" y="12" width="164" height="76" fill="rgba(239,68,68,0.14)" stroke="#ef4444" stroke-width="1.8" />
+            <text x="656" y="32" text-anchor="middle" font-size="10.8" font-weight="700" fill="#fca5a5">4. coherence_validator</text>
+            <text x="656" y="50" text-anchor="middle" font-size="9.2" fill="#fee2e2">forbiddenLeakTerms</text>
+            <text x="656" y="64" text-anchor="middle" font-size="9.2" fill="#fee2e2">OOC markers regex</text>
+            <text x="656" y="78" text-anchor="middle" font-size="9.2" fill="#fee2e2">Trava mec&#xE2;nica</text>
+
+            <rect x="766" y="12" width="144" height="76" fill="rgba(34,197,94,0.12)" stroke="#22c55e" stroke-width="1.8" />
+            <text x="838" y="32" text-anchor="middle" font-size="10.8" font-weight="700" fill="#86efac">5. persist_memory</text>
+            <text x="838" y="50" text-anchor="middle" font-size="9.2" fill="#dcfce7">saveThread() + LTM</text>
+            <text x="838" y="64" text-anchor="middle" font-size="9.2" fill="#dcfce7">TurnPrivateTrace (GM)</text>
+            <text x="838" y="78" text-anchor="middle" font-size="9.2" fill="#dcfce7">Fallback dieg&#xE9;tico</text>
+
+            <line x1="168" y1="50" x2="194" y2="50" stroke="#a1a1aa" stroke-width="1.8" marker-end="url(#arr-c)" />
+            <line x1="360" y1="50" x2="386" y2="50" stroke="#a1a1aa" stroke-width="1.8" marker-end="url(#arr-c)" />
+            <line x1="546" y1="50" x2="572" y2="50" stroke="#a1a1aa" stroke-width="1.8" marker-end="url(#arr-c)" />
+            <line x1="738" y1="50" x2="764" y2="50" stroke="#a1a1aa" stroke-width="1.8" marker-end="url(#arr-c)" />
+
+            <path d="M 656 88 L 656 128 L 467 128 L 467 91" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr-r)" />
+            <text x="562" y="144" text-anchor="middle" font-size="10" font-weight="700" fill="#fca5a5">addConditionalEdges: routeAfterValidation() &rarr; retry (retryCount &lt; 2) | persist</text>
+
+            <rect x="10" y="154" width="900" height="24" fill="#0d0d12" stroke="rgba(255,255,255,0.12)" />
+            <text x="22" y="170" font-size="9.5" fill="#a1a1aa">Checkpointer: MemorySaver() com configurable.thread_id = &quot;${npcId}:${userId}&quot; &bull; Tipagem de estado: Annotation.Root (CommsGraphAnnotation)</text>
+          </svg>
+        </div>
+        <div class="grid-4">
+          <div class="panel cyan">
+            <div class="panel-label"><span>01 // MODELO DE DADOS</span><span>comms.ts</span></div>
+            <h3>3 Schemas + Trace</h3>
+            <ul>
+              <li><code>NpcContact</code>: <code>staticSchema</code>, <code>behavioralSchema</code>, <code>dynamicSchema</code>.</li>
+              <li><code>TurnPrivateTrace</code> registra scores, emoções, RAG e retries.</li>
+            </ul>
+          </div>
+          <div class="panel green">
+            <div class="panel-label"><span>02 // MOTOR &amp; MEMÓRIA</span><span>server/</span></div>
+            <h3>LangGraph + JSON Store</h3>
+            <ul>
+              <li><code>comms-graph.ts</code>: grafo compilado em singleton no Node.</li>
+              <li><code>comms-storage.ts</code>: STM por thread, LTM cross-thread e RAG lexical.</li>
+            </ul>
+          </div>
+          <div class="panel amber">
+            <div class="panel-label"><span>03 // RUNTIME LOCAL</span><span>llama-server</span></div>
+            <h3>Auto-Start &amp; VRAM</h3>
+            <ul>
+              <li><code>local-qwen-manager.ts</code> faz <code>spawn</code> detached na porta <code>18434</code>.</li>
+              <li><code>enable_thinking: false</code>, healthcheck <code>/health</code> e <code>stop</code> via API.</li>
+            </ul>
+          </div>
+          <div class="panel red">
+            <div class="panel-label"><span>04 // API RBAC &amp; HUD</span><span>NextAuth</span></div>
+            <h3>Sanitização &amp; UI</h3>
+            <ul>
+              <li><code>/api/comms/{npcs,chat,proposals,llm}</code> com <code>stripPrivateTraces()</code> p/ player.</li>
+              <li><code>useCommsStore.ts</code> (Zustand, polling 8s) + <code>CommsView.tsx</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="print-bar"><span>CODAK COMMS // INF2062 PUC-RIO</span><span>SLIDE 03 / 05</span></div>
+    </section>
+
+    <!-- SLIDE 4: METODOS DE CONTROLE DAS PERSONAS -->
+    <section class="slide" data-title="04 // Métodos de Controle das Personas">
+      <div class="slide-inner">
+        <div class="kicker">03 // MECANISMOS DE CONTROLE DE PERSONA (SIMBÓLICO + PROMPT + GUARDRAILS)</div>
+        <h2 class="slide-title">Quais métodos controlam as <span class="accent-cyan">personas</span> em cada turno</h2>
+        <div class="grid-2">
+          <div class="panel cyan">
+            <div class="panel-label"><span>MÉTODO 01 // DECISÃO SIMBÓLICA</span><span>INTENT &rarr; DRIVE &rarr; BIG FIVE</span></div>
+            <h3>Seleção Determinística de Estratégia</h3>
+            <ul>
+              <li><strong>Classificador de intenção:</strong> normalização NFD + regex mapeia 9 <code>PlayerIntent</code> (incl. <code>prompt_injection</code>, <code>bribe</code>, <code>threaten</code>, <code>probe_secret</code>).</li>
+              <li><strong>Drives (Furtado):</strong> perfil base (<code>artha</code>, <code>kama</code>, <code>dharma</code>, <code>moksha</code>) recebe bônus contextual (+15 <code>artha</code> em suborno; +15 <code>dharma</code> em ameaça/injection).</li>
+              <li><strong>Big Five &rarr; Estratégia:</strong> pesos <code>w_n = (score - 50) / 10 &isin; [-5, +5]</code> multiplicados pelos vetores de atitude <code>[-3, +3]</code> de 6 estratégias (<code>cooperate</code>..<code>refuse</code>).</li>
+            </ul>
+          </div>
+          <div class="panel amber">
+            <div class="panel-label"><span>MÉTODO 02 // ESTADO AFETIVO &amp; SEGREDOS</span><span>EKMAN + TRUST GATE</span></div>
+            <h3>Dinâmica Emocional e Desbloqueio Condicional</h3>
+            <ul>
+              <li><strong>Vetor de Ekman (6 emoções):</strong> decaimento a cada turno em direção ao baseline (<code>0.85&middot;e_t + 0.15&middot;e_base + &Delta;_intent</code>), normalizado com <code>clamp [0, 1]</code>.</li>
+              <li><strong>Confiança (<code>trust &isin; [-100, 100]</code>):</strong> reage de forma dependente da persona (ex.: <code>bribe</code> soma <code>+6</code> se <code>artha &ge; 60</code>, mas gera <code>disgust +0.28</code> e <code>-10 trust</code> caso contrário).</li>
+              <li><strong>Gate de Segredos:</strong> exige <code>trust &ge; minTrust</code> + <code>requiredKeywords</code>; segredos críticos disparam proposta na fila HITL (<code>requiresDmApproval</code>).</li>
+            </ul>
+          </div>
+          <div class="panel red">
+            <div class="panel-label"><span>MÉTODO 03 // BLINDAGEM &amp; VALIDAÇÃO</span><span>OWASP LLM01 + RETRY</span></div>
+            <h3>Prompt Estruturado e Validador Pós-Geração</h3>
+            <ul>
+              <li><strong>Isolamento de contexto:</strong> segredos bloqueados <em>nunca</em> entram no system prompt; entrada do jogador é encapsulada em <code>&lt;player_message sender=&quot;...&quot;&gt;</code>.</li>
+              <li><strong>Contrato de realização:</strong> LLM recebe estratégia, emoção dominante, estilo de fala e <code>forbiddenActions</code> como restrições rígidas.</li>
+              <li><strong><code>coherenceValidatorNode</code>:</strong> bloqueia <code>forbiddenLeakTerms</code>, marcadores OOC e transferências mecânicas &rarr; até 2 retries (<code>temp 0.35</code>) ou fallback diegético.</li>
+            </ul>
+          </div>
+          <div class="panel green">
+            <div class="panel-label"><span>MÉTODO 04 // DRAMA MANAGER &amp; MEMÓRIA</span><span>HITL + LTM</span></div>
+            <h3>Governança Narrativa do Mestre</h3>
+            <ul>
+              <li><strong>Diretiva oculta (<code>dmDirective</code>):</strong> o Mestre injeta instruções de cena invisíveis aos jogadores sem quebrar a diegese.</li>
+              <li><strong>Macro-ritmo &amp; Grafo Social:</strong> <code>dramaticPhase</code> (<code>Exposition &rarr; Resolution</code>) e arestas ponderadas (<code>-1.0..+1.0</code>) entre NPCs guiam reações cruzadas.</li>
+              <li><strong>LTM seletiva:</strong> eventos salientes (<code>|&Delta;trust| &ge; 4</code>, ameaças, segredos) são gravados em memória persistente cross-thread.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="formula-strip">
+          <span>V(s) = &Sigma;<sub>n=1..5</sub> (w<sub>n</sub> &middot; v<sub>s,n</sub>) + &Delta;<sub>trust</sub>(s) + &Delta;<sub>drive</sub>(s, d*, intent)</span>
+          <span style="color: var(--amber);">e<sub>t+1</sub> = clamp<sub>0..1</sub>(0.85&middot;e<sub>t</sub> + 0.15&middot;e<sub>base</sub> + &Delta;<sub>intent</sub>)</span>
+        </div>
+        <div class="cast-strip">
+          <div class="cast-item"><strong>Tritschov (Severo):</strong> Dharma 95 / Artha 10 &bull; Segredo Trust&ge;45+HITL</div>
+          <div class="cast-item"><strong>Jeff Ditch (Potsus):</strong> Artha 75 / Kama 70 &bull; Segredo Trust&ge;35</div>
+          <div class="cast-item"><strong>Jack Ditch (Farm&amp;Find):</strong> Artha 96 / Dharma 20 &bull; Rival Tritschov (&minus;0.85)</div>
+        </div>
+      </div>
+      <div class="print-bar"><span>CODAK COMMS // INF2062 PUC-RIO</span><span>SLIDE 04 / 05</span></div>
+    </section>
+
+    <!-- SLIDE 5: STATUS, PROXIMOS PASSOS & REFERENCIAS -->
+    <section class="slide" data-title="05 // Entregável, Próximos Passos &amp; Referências">
+      <div class="slide-inner">
+        <div class="kicker">04 // VALIDAÇÃO DO ARTEFATO, TRABALHOS FUTUROS &amp; REFERÊNCIAS</div>
+        <h2 class="slide-title">Artefato integrado ao <span class="accent-green">CODAK</span> &amp; Próximos Passos</h2>
+        <div class="grid-2">
+          <div class="panel green">
+            <div class="panel-label"><span>ENTREGUE &amp; VERIFICADO</span><span>CÓDIGO REAL EM PRODUÇÃO</span></div>
+            <ul>
+              <li>Setor <code>05 / COMMS</code> na <code>TacticalWheel</code> + <code>CommsView</code> com abas <code>DRAMA</code>, <code>SCHEMAS</code> e <code>TRACE</code> para auditoria do Mestre.</li>
+              <li>Grafo <code>@langchain/langgraph</code> compilado com <code>MemorySaver</code>, persistência STM/LTM JSON e RBAC protegendo rotas (HTTP 401/403).</li>
+              <li>Typecheck limpo (<code>npx tsc --noEmit</code>), modo <code>Dry-Run</code> determinístico e inferência local sob demanda em <code>codak.abate.tools</code>.</li>
+            </ul>
+          </div>
+          <div class="panel amber">
+            <div class="panel-label"><span>PRÓXIMOS PASSOS</span><span>AVALIAÇÃO EMPÍRICA</span></div>
+            <ul>
+              <li><strong>Benchmark Baseline vs. Híbrido:</strong> bateria de 10+ turnos no <code>Qwen3.5-9B</code> medindo deriva de persona, bloqueio de injection e latência.</li>
+              <li><strong>Propagação no grafo social:</strong> eventos críticos na LTM atualizando automaticamente <code>trust</code> e emoções de NPCs aliados/rivais.</li>
+              <li><strong>Estudo de campo:</strong> sessão real de <em>downtime</em> entre partidas com jogadores da campanha pós-Stelerattor.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="panel" style="padding: 12px 16px;">
+          <div class="panel-label"><span>REFERÊNCIAS (APA 7TH)</span><span>INF2062 &bull; PUC-RIO</span></div>
+          <div class="grid-2" style="gap: 8px; font-size: 11.2px; color: var(--text-2);">
+            <div>Baffa, A. (2026). <em>Narrativa procedimental e drama management</em> [Slides]. PUC-Rio.</div>
+            <div>OWASP Foundation. (2025). <em>OWASP Top 10 for LLM Applications</em>.</div>
+            <div>Cavazza et al. (2002). Character-based interactive storytelling. <em>IEEE IS</em>, 17(4).</div>
+            <div>Park et al. (2023). Generative agents. <em>ACM UIST &rsquo;23</em>.</div>
+            <div>Feijó, B. (2026). <em>LangGraph agents &mdash; Concepts and memory</em> [Slides]. PUC-Rio.</div>
+            <div>Riedl &amp; Bulitko (2013). Interactive narrative. <em>AI Magazine</em>, 34(1).</div>
+            <div>Furtado, A. L. (2026). <em>Storytelling &mdash; Characters</em> [Slides]. PUC-Rio.</div>
+            <div>Wilensky, R. (1983). <em>Planning and understanding</em>. Addison-Wesley.</div>
+          </div>
+        </div>
+      </div>
+      <div class="print-bar"><span>ENZO ABATE (2312936) &bull; RAFAEL TOLINI (2310532) &mdash; CANAL ABERTO PARA PERGUNTAS</span><span>SLIDE 05 / 05</span></div>
+    </section>
+
+  </main>
+
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width: 20%;"></div></div>
+
+  <footer class="hud-bottom">
+    <div style="color: var(--text-2);">
+      <span id="slideTitleFooter">01 // Capa</span>
+      <span style="color: var(--text-3); margin-left: 12px;">[&larr;/&rarr; NAVEGAR &bull; F TELA CHEIA &bull; CTRL+P PDF]</span>
+    </div>
+    <div class="nav-controls">
+      <button class="hud-btn" id="btnPrev" type="button">&larr; ANT</button>
+      <button class="hud-btn active" id="btnNext" type="button">PRÓX &rarr;</button>
+    </div>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const progressFill = document.getElementById('progressFill');
+    const counterTop = document.getElementById('slideCounterTop');
+    const titleFooter = document.getElementById('slideTitleFooter');
+    let currentIndex = 0;
+    const pad2 = n => String(n).padStart(2, '0');
+    function renderSlide(idx) {
+      currentIndex = Math.max(0, Math.min(slides.length - 1, idx));
+      slides.forEach((s, i) => {
+        s.classList.toggle('active', i === currentIndex);
+        s.classList.toggle('prev', i < currentIndex);
+      });
+      progressFill.style.width = `${((currentIndex + 1) / slides.length) * 100}%`;
+      counterTop.textContent = `${pad2(currentIndex + 1)} / ${pad2(slides.length)}`;
+      titleFooter.textContent = slides[currentIndex].dataset.title || '';
+    }
+    document.getElementById('btnPrev').addEventListener('click', () => renderSlide(currentIndex - 1));
+    document.getElementById('btnNext').addEventListener('click', () => renderSlide(currentIndex + 1));
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); renderSlide(currentIndex + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); renderSlide(currentIndex - 1); }
+      else if (e.key.toLowerCase() === 'f') { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+    });
+    const initParam = Number(new URLSearchParams(location.search).get('slide'));
+    renderSlide(Number.isFinite(initParam) && initParam >= 1 ? initParam - 1 : 0);
+  </script>
+</body>
+</html>

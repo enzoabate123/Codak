@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useNavigationStore, NAVIGATION_ITEMS } from '@/stores/useNavigationStore';
 import { useLocaleStore } from '@/stores/useLocaleStore';
 import { tacticalAudio } from '@/lib/audio';
-import { User, BookOpen, Map, ChevronRight, Shield, ShoppingCart } from 'lucide-react';
+import { User, BookOpen, Map, ChevronRight, Shield, ShoppingCart, Radio } from 'lucide-react';
 import { useAuthStore } from '@/stores/useAuthStore';
 
 const ANGLE_STEP = 45;
@@ -313,6 +313,7 @@ export const TacticalWheel: React.FC = () => {
                     {item.icon === 'map' && <Map size={18} />}
                     {item.icon === 'admin' && <Shield size={18} />}
                     {item.icon === 'shop' && <ShoppingCart size={18} />}
+                    {item.icon === 'comms' && <Radio size={18} />}
                   </div>
 
                   <div className="wheel-tab-info">

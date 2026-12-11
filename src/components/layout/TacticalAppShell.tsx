@@ -12,6 +12,7 @@ import { GrimoireView } from '../views/GrimoireView';
 import { TacticalMapView } from '../views/TacticalMapView';
 import { AdminView } from '../admin/AdminView';
 import { ShopView } from '../views/ShopView';
+import { CommsView } from '../views/CommsView';
 import { TacticalLockScreen } from '../auth/TacticalLockScreen';
 import { TacticalUserBadge } from '../auth/TacticalUserBadge';
 import { TacticalLoader } from '../ui/TacticalLoader';
@@ -88,6 +89,7 @@ export const TacticalAppShell: React.FC = () => {
               {activeView === 'grimoire' && <GrimoireView />}
               {activeView === 'map' && <TacticalMapView />}
               {activeView === 'shop' && <ShopView />}
+              {activeView === 'comms' && <CommsView />}
               {activeView === 'admin' && user?.role === 'admin' && <AdminView />}
             </div>
           </main>
